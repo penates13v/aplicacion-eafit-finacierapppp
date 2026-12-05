@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block titulo %}Registrar Movimiento{% endblock %}
+
+{% block contenido %}
+{% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% if mensajes %}
+        <div class="mensajes-flash">
+            {% for categoria, texto in mensajes %}
+                <p class="{{ 'success' if categoria == 'success' else 'error' }}">{{ texto }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<div class="formulario-registro">
+    <h2>✏️ Registrar Nuevo Movimiento</h2>
+
+    <form method="POST" action="{{ url_for('registrar_movimiento') }}">
+        <div class="campo-grupo">
+            <label for="fecha">Fecha:</label>
+            <input type="date" id="fecha" name="fecha" value="{{ request.form.fecha if request.form.fecha else '' }}" required>
+        </div>
+
+        <div class="campo-grupo">
+            <label for="descripcion">Descripción:</label>
+            <input type="text" id="descripcion" name="descripcion" maxlength="200" placeholder="Ej: Mercado, Arriendo, Suscripción" value="{{ request.form.descripcion if request.form.descripcion else '' }}" required>
+        </div>
+
+        <div class="campo-grupo">
+            <label for="valor">Valor (COP):</label>
+            <input type="number" id="valor" name="valor" min="-1000000000" max="1000000000" step="1" required>
+            <small class="ayuda">Los gastos van en negativo, por ejemplo -50000. Los ingresos van en positivo.</small>
+        </div>
+
+        <div class="campo-grupo">
+            <label for="categoria">Categoría:</label>
+            <select id="categoria" name="categoria">
+                <option value="esenciales" {% if request.form.categoria == 'esenciales' or not request.form.categoria %}selected{% endif %}>Esenciales</option>
+                <option value="disfrute" {% if request.form.categoria == 'disfrute' %}selected{% endif %}>Disfrute</option>
+                <option value="ahorro" {% if request.form.categoria == 'ahorro' %}selected{% endif %}>Ahorro</option>
+                <option value="colchón" {% if request.form.categoria == 'colchón' %}selected{% endif %}>Colchón/Fondo Emergencia</option>
+                <option value="renta_fija" {% if request.form.categoria == 'renta_fija' %}selected{% endif %}>Renta Fija</option>
+                <option value="renta_variable" {% if request.form.categoria == 'renta_variable' %}selected{% endif %}>Renta Variable</option>
+                <option value="imprevistos" {% if request.form.categoria == 'imprevistos' %}selected{% endif %}>Imprevistos</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn-primary">Guardar Movimiento</button>
+    </form>
+</div>
+
+<div class="formulario-registro">
+    <h2>📥 Importar extracto (.csv)</h2>
+    <p class="ayuda">El archivo debe separar columnas con punto y coma (;). Solo se importan los gastos.</p>
+
+    <form method="POST" enctype="multipart/form-data" action="{{ url_for('importar_csv') }}">
+        <div class="campo-grupo">
+            <label for="archivo_csv">Archivo CSV:</label>
+            <input type="file" id="archivo_csv" name="archivo_csv" accept=".csv" required>
+        </div>
+
+        <button type="submit" class="btn-primary">Importar extracto (.csv)</button>
+    </form>
+</div>
+
+<hr>
+
+<div class="lista-movimientos">
+    <h2>📋 Mis Movimientos</h2>
+
+    <h3>Por clasificar (importados): {{ movimientos_por_clasificar|length }}</h3>
+    <ul class="lista-pendientes">
+    {% for m in movimientos_por_clasificar %}
+        <li>{{ m[1] }} - {{ m[2] }}: {{ m[3] | formato_pesos }} <span class="pendiente">por clasificar</span></li>
+    {% else %}
+        <li>No hay movimientos por clasificar</li>
+    {% endfor %}
+    </ul>
+
+    <h3>Todos los movimientos ({% if todos_los_movimientos %}{{ todos_los_movimientos|length }}{% else %}0{% endif %})</h3>
+    <ul class="lista-completa">
+    {% for m in todos_los_movimientos %}
+        <li>{{ m[1] }} - {{ m[2] }}: {{ m[3] | formato_pesos }} ({{ m[4] }}) {{ m[5] }}</li>
+    {% else %}
+        <li>Aún no hay movimientos registrados</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endblock %}

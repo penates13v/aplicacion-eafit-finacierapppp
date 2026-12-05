@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block titulo %}Resumen Mensual{% endblock %}
+
+{% block contenido %}
+<div class="resumen">
+    <h2>Resumen del Mes</h2>
+    
+    <div class="estadisticas">
+        <div class="tarjeta">
+            <h3>💵 Ingresos</h3>
+            <p class="monto">{{ ingresos|default(0) | formato_pesos }}</p>
+        </div>
+        <div class="tarjeta">
+            <h3>💸 Gastos</h3>
+            <p class="monto {{ 'rojo' if gastos > 0 else 'verde' }}">{{ gastos|default(0) | formato_pesos }}</p>
+        </div>
+    </div>
+
+    <div class="bloque-semaforos">
+        <h3>Semáforo 50/30/20 del mes</h3>
+
+        {% if mensaje %}
+        <p class="aviso-semaforo">{{ mensaje }}</p>
+        {% endif %}
+
+        <div class="semaforos">
+        {% for s in semaforos %}
+            <div class="semaforo estado-{{ s.estado }}">
+                <h4><span class="indicador"></span>{{ s.nombre }}</h4>
+                <p class="porcentaje">{% if s.estado == 'sin_datos' %}—{% else %}{{ s.porcentaje }} %{% endif %}</p>
+                <p class="limite">Límite: {{ s.limite }}</p>
+                <div class="barra">
+                    <div class="barra-relleno" style="width: {{ s.porcentaje or 0 }}%"></div>
+                </div>
+                <p class="monto-semaforo">$ {{ s.monto|default(0) | formato_pesos }}</p>
+            </div>
+        {% endfor %}
+        </div>
+    </div>
+
+    <div class="tarjeta imprevistos">
+        <h3>Imprevistos del mes</h3>
+        <p class="monto">$ {{ imprevistos|default(0) | formato_pesos }}</p>
+    </div>
+    
+    <div class="movimientos-list">
+        <h3>Últimos movimientos</h3>
+        <ul>
+        {% for m in movimientos %}
+            <li>{{ m[1] }} - {{ m[2] }}: {{ m[3] | formato_pesos }} ({{ m[4] }})</li>
+        {% else %}
+            <li>Aún no hay movimientos registrados</li>
+        {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

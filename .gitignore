@@ -1,0 +1,5 @@
+datos.db
+datos.db-*
+__pycache__/
+*.pyc
+.vercel/

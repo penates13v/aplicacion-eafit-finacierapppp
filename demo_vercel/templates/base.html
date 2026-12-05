@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}App Financiera{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Control Financiero Personal</h1>
+            <p>Mi registro de ingresos y gastos del mes</p>
+        </header>
+        
+        <main>
+            {% block contenido %}{% endblock %}
+        </main>
+        
+        <footer>
+            <p>Versión demo para Vercel | Datos de ejemplo en memoria: se borran al reiniciar</p>
+        </footer>
+    </div>
+</body>
+</html>
